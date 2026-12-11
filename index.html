@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10111a">
+  <title>Game Discovery</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <h1>Find your next <em>great game.</em></h1>
+      <form id="search-form" class="search-form">
+        <label class="sr-only" for="search-input">Search games</label>
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="search-input" type="search" placeholder="Search for a game you love..." maxlength="200" required>
+        <button type="submit">Search games <span aria-hidden="true">→</span></button>
+      </form>
+    </section>
+
+    <div class="workspace">
+      <div class="main-column">
+        <section id="search-section" class="content-section" hidden>
+          <div class="section-header">
+            <div><p class="section-kicker">EXPLORE THE DATABASE</p><h2>Search results</h2></div>
+            <span id="search-page" class="small-label"></span>
+          </div>
+          <p id="search-status" class="status" role="status"></p>
+          <div id="search-results" class="game-grid"></div>
+          <div id="pagination" class="pagination" hidden>
+            <button id="previous" class="secondary" type="button">← Previous</button>
+            <button id="next" class="secondary" type="button">Next →</button>
+          </div>
+        </section>
+
+        <section class="content-section">
+          <div class="section-header">
+            <div><p class="section-kicker">PICKED FOR YOU</p><h2>Your recommendations</h2></div>
+            <span class="small-label">BASED ON YOUR PICKS</span>
+          </div>
+          <form id="refine-form" class="refine-form" novalidate>
+            <div class="field">
+              <label for="platform">Platform</label>
+              <select id="platform" name="platform">
+                <option value="">Any platform</option>
+                <option value="1">PC</option>
+                <option value="2">PlayStation</option>
+                <option value="3">Xbox</option>
+                <option value="7">Nintendo</option>
+                <option value="5">macOS</option>
+                <option value="6">Linux</option>
+                <option value="4">iOS</option>
+                <option value="8">Android</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="min-rating">Minimum rating (0–5)</label>
+              <input id="min-rating" name="min-rating" type="text" inputmode="decimal" placeholder="e.g. 4" aria-describedby="refine-error" autocomplete="off">
+            </div>
+            <button type="submit" class="secondary">Refine</button>
+            <button type="button" id="reset-filters" class="secondary">Reset</button>
+          </form>
+          <p id="refine-error" class="field-error" role="alert"></p>
+          <p id="recommendation-status" class="status" role="status"></p>
+          <div id="recommendations" class="game-grid"></div>
+          <button id="more" class="secondary more-button" type="button" hidden>Show more games</button>
+        </section>
+      </div>
+
+      <aside class="profile">
+        <div class="profile-heading">
+          <div><h2>Selected games</h2></div>
+          <span id="selected-count" class="count">0</span>
+        </div>
+        <p class="profile-description">Add games you enjoy.</p>
+        <div id="selected-list"></div>
+        <div id="selected-empty" class="empty-profile">
+          <div class="empty-icon">✦</div>
+          <strong>Start with a favorite</strong>
+          <p>Search for a game above and add it to your list.</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <footer>Game data provided by <a href="https://rawg.io" target="_blank" rel="noopener noreferrer">RAWG</a>. Happy discovering.</footer>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10111a">
+  <title>Game details</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="details.js"></script>
+</head>
+<body>
+  <main class="details-page">
+    <a class="back-link" href="/">← Back to search</a>
+    <p id="details-status" class="status" role="status">Loading game...</p>
+    <article id="details" class="details" hidden>
+      <div id="details-cover" class="details-cover"></div>
+      <div class="details-body">
+        <h1 id="details-title"></h1>
+        <dl class="facts">
+          <div><dt>Rating</dt><dd id="details-rating"></dd></div>
+          <div><dt>Released</dt><dd id="details-released"></dd></div>
+          <div><dt>Genres</dt><dd id="details-genres"></dd></div>
+          <div><dt>Platforms</dt><dd id="details-platforms"></dd></div>
+        </dl>
+        <h2>Description</h2>
+        <p id="details-description" class="description"></p>
+      </div>
+    </article>
+  </main>
+  <footer>Game data provided by <a href="https://rawg.io" target="_blank" rel="noopener noreferrer">RAWG</a>. Happy discovering.</footer>
+</body>
+</html>
