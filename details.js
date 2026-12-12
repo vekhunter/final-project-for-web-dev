@@ -4,6 +4,17 @@ const RAWG_API_KEY = "af381e58e787457c812656191bbc1f46";
 const RAWG_API_BASE = "https://api.rawg.io/api";
 const CORS_PROXY = "https://cors-anywhere.herokuapp.com/";
 
+// Handle back link
+document.addEventListener("DOMContentLoaded", () => {
+  const backLink = document.getElementById("back-link");
+  if (backLink) {
+    backLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      window.history.back();
+    });
+  }
+});
+
 function getImageUrl(url) {
   if (!url) return null;
   if (window.location.hostname.includes("github.io")) {
