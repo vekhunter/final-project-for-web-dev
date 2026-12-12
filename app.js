@@ -47,7 +47,54 @@ function validateFilters(platform, ratingText) {
   return null;
 }
 
+const RAWG_API_KEY = "af381e58e787457c812656191bbc1f46";
+const RAWG_API_BASE = "https://api.rawg.io/api";
+
 async function getGames(path, signal) {
+  // For GitHub Pages: call RAWG API directly instead of through server
+  if (path.startsWith("/api/")) {
+    if (path.startsWith("/api/search")) {
+      const url = new URL(path, "http://localhost");
+      const query = url.searchParams.get("q");
+      const page = url.searchParams.get("page") ?? "1";
+      const rawgUrl = `${RAWG_API_BASE}/games?search=${encodeURIComponent(query)}&page=${page}&page_size=20&key=${RAWG_API_KEY}`;
+      const response = await fetch(rawgUrl, { signal, headers: { "User-Agent": "GameDiscovery/1.0" } });
+      if (!response.ok) throw new Error("Could not load games from RAWG.");
+      const data = await response.json();
+      return { results: data.results, hasNext: Boolean(data.next) };
+    } else if (path.startsWith("/api/genre")) {
+      const url = new URL(path, "http://localhost");
+      const genre = url.searchParams.get("id");
+      const platform = url.searchParams.get("platform");
+      const params = new URLSearchParams({ genres: genre, ordering: "-added", page_size: "40", key: RAWG_API_KEY });
+      if (platform) params.set("parent_platforms", platform);
+      const rawgUrl = `${RAWG_API_BASE}/games?${params}`;
+      const response = await fetch(rawgUrl, { signal, headers: { "User-Agent": "GameDiscovery/1.0" } });
+      if (!response.ok) throw new Error("Could not load games from RAWG.");
+      const data = await response.json();
+      return { results: data.results, hasNext: Boolean(data.next) };
+    } else if (path.startsWith("/api/game")) {
+      const url = new URL(path, "http://localhost");
+      const id = url.searchParams.get("id");
+      const rawgUrl = `${RAWG_API_BASE}/games/${id}?key=${RAWG_API_KEY}`;
+      const response = await fetch(rawgUrl, { signal, headers: { "User-Agent": "GameDiscovery/1.0" } });
+      if (response.status === 404) throw new Error("Game not found.");
+      if (!response.ok) throw new Error("Could not load the game from RAWG.");
+      const game = await response.json();
+      return {
+        id: game.id,
+        name: game.name,
+        description: game.description_raw ?? "",
+        rating: game.rating,
+        ratingsCount: game.ratings_count,
+        metacritic: game.metacritic,
+        released: game.released,
+        background_image: game.background_image,
+        genres: (game.genres ?? []).map(genre => genre.name),
+        platforms: (game.platforms ?? []).map(item => item.platform?.name).filter(Boolean)
+      };
+    }
+  }
   const response = await fetch(path, { signal });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || "Could not load games.");

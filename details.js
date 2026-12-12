@@ -1,5 +1,7 @@
 const $ = id => document.getElementById(id);
 const id = new URLSearchParams(window.location.search).get("id");
+const RAWG_API_KEY = "af381e58e787457c812656191bbc1f46";
+const RAWG_API_BASE = "https://api.rawg.io/api";
 
 function show(game) {
   document.title = `${game.name} - Game details`;
@@ -14,7 +16,7 @@ function show(game) {
   $("details-description").textContent = game.description || "No description available.";
   if (game.background_image && /^https?:\/\//i.test(game.background_image)) {
     const image = document.createElement("img");
-    image.src = `/api/image?url=${encodeURIComponent(game.background_image)}`;
+    image.src = game.background_image;
     image.alt = `${game.name} cover`;
     image.addEventListener("error", () => image.remove());
     $("details-cover").append(image);
@@ -29,10 +31,23 @@ async function load() {
     return;
   }
   try {
-    const response = await fetch(`/api/game?id=${encodeURIComponent(id)}`);
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Could not load this game.");
-    show(data);
+    const response = await fetch(`${RAWG_API_BASE}/games/${id}?key=${RAWG_API_KEY}`, {
+      headers: { "User-Agent": "GameDiscovery/1.0" }
+    });
+    if (!response.ok) throw new Error("Could not load this game.");
+    const game = await response.json();
+    show({
+      id: game.id,
+      name: game.name,
+      description: game.description_raw ?? "",
+      rating: game.rating,
+      ratingsCount: game.ratings_count,
+      metacritic: game.metacritic,
+      released: game.released,
+      background_image: game.background_image,
+      genres: (game.genres ?? []).map(genre => genre.name),
+      platforms: (game.platforms ?? []).map(item => item.platform?.name).filter(Boolean)
+    });
   } catch (error) {
     $("details-status").textContent = error.message;
   }
