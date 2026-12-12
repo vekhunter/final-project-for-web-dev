@@ -2,7 +2,6 @@ const $ = id => document.getElementById(id);
 const id = new URLSearchParams(window.location.search).get("id");
 const RAWG_API_KEY = "af381e58e787457c812656191bbc1f46";
 const RAWG_API_BASE = "https://api.rawg.io/api";
-const CORS_PROXY = "https://cors-anywhere.herokuapp.com/";
 
 // Handle back link
 document.addEventListener("DOMContentLoaded", () => {
@@ -17,10 +16,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
 function getImageUrl(url) {
   if (!url) return null;
-  if (window.location.hostname.includes("github.io")) {
-    return CORS_PROXY + url;
+  try {
+    const imageUrl = new URL(url);
+    if (imageUrl.protocol === "http:") imageUrl.protocol = "https:";
+    if (imageUrl.hostname !== "media.rawg.io" && imageUrl.hostname !== "media.rawg.com") return null;
+    return imageUrl.href;
+  } catch {
+    return null;
   }
-  return url;
 }
 
 function show(game) {
@@ -35,11 +38,15 @@ function show(game) {
   $("details-platforms").textContent = game.platforms.join(", ") || "Not listed";
   $("details-description").textContent = game.description || "No description available.";
   if (game.background_image && /^https?:\/\//i.test(game.background_image)) {
-    const image = document.createElement("img");
-    image.src = getImageUrl(game.background_image);
-    image.alt = `${game.name} cover`;
-    image.addEventListener("error", () => image.remove());
-    $("details-cover").append(image);
+    const imageUrl = getImageUrl(game.background_image);
+    if (imageUrl) {
+      const image = document.createElement("img");
+      image.src = imageUrl;
+      image.referrerPolicy = "no-referrer";
+      image.alt = `${game.name} cover`;
+      image.addEventListener("error", () => image.remove());
+      $("details-cover").append(image);
+    }
   }
   $("details-status").hidden = true;
   $("details").hidden = false;

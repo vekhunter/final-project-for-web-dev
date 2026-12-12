@@ -49,66 +49,43 @@ function validateFilters(platform, ratingText) {
 
 const RAWG_API_KEY = "af381e58e787457c812656191bbc1f46";
 const RAWG_API_BASE = "https://api.rawg.io/api";
-const CORS_PROXY = "https://cors-anywhere.herokuapp.com/";
 
 function getImageUrl(url) {
   if (!url) return null;
-  // Check if running on GitHub Pages (not localhost)
-  if (window.location.hostname.includes("github.io")) {
-    return CORS_PROXY + url;
+  try {
+    const imageUrl = new URL(url);
+    if (imageUrl.protocol === "http:") imageUrl.protocol = "https:";
+    if (imageUrl.hostname !== "media.rawg.io" && imageUrl.hostname !== "media.rawg.com") return null;
+    return imageUrl.href;
+  } catch {
+    return null;
   }
-  return url;
 }
 
 async function getGames(path, signal) {
-  // For GitHub Pages: call RAWG API directly instead of through server
-  if (path.startsWith("/api/")) {
-    if (path.startsWith("/api/search")) {
-      const url = new URL(path, "http://localhost");
-      const query = url.searchParams.get("q");
-      const page = url.searchParams.get("page") ?? "1";
-      const rawgUrl = `${RAWG_API_BASE}/games?search=${encodeURIComponent(query)}&page=${page}&page_size=20&key=${RAWG_API_KEY}`;
-      const response = await fetch(rawgUrl, { signal, headers: { "User-Agent": "GameDiscovery/1.0" } });
-      if (!response.ok) throw new Error("Could not load games from RAWG.");
-      const data = await response.json();
-      return { results: data.results, hasNext: Boolean(data.next) };
-    } else if (path.startsWith("/api/genre")) {
-      const url = new URL(path, "http://localhost");
-      const genre = url.searchParams.get("id");
-      const platform = url.searchParams.get("platform");
-      const params = new URLSearchParams({ genres: genre, ordering: "-added", page_size: "40", key: RAWG_API_KEY });
-      if (platform) params.set("parent_platforms", platform);
-      const rawgUrl = `${RAWG_API_BASE}/games?${params}`;
-      const response = await fetch(rawgUrl, { signal, headers: { "User-Agent": "GameDiscovery/1.0" } });
-      if (!response.ok) throw new Error("Could not load games from RAWG.");
-      const data = await response.json();
-      return { results: data.results, hasNext: Boolean(data.next) };
-    } else if (path.startsWith("/api/game")) {
-      const url = new URL(path, "http://localhost");
-      const id = url.searchParams.get("id");
-      const rawgUrl = `${RAWG_API_BASE}/games/${id}?key=${RAWG_API_KEY}`;
-      const response = await fetch(rawgUrl, { signal, headers: { "User-Agent": "GameDiscovery/1.0" } });
-      if (response.status === 404) throw new Error("Game not found.");
-      if (!response.ok) throw new Error("Could not load the game from RAWG.");
-      const game = await response.json();
-      return {
-        id: game.id,
-        name: game.name,
-        description: game.description_raw ?? "",
-        rating: game.rating,
-        ratingsCount: game.ratings_count,
-        metacritic: game.metacritic,
-        released: game.released,
-        background_image: game.background_image,
-        genres: (game.genres ?? []).map(genre => genre.name),
-        platforms: (game.platforms ?? []).map(item => item.platform?.name).filter(Boolean)
-      };
-    }
+  if (path.startsWith("/api/search")) {
+    const url = new URL(path, "http://localhost");
+    const query = url.searchParams.get("q");
+    const page = url.searchParams.get("page") ?? "1";
+    const rawgUrl = `${RAWG_API_BASE}/games?search=${encodeURIComponent(query)}&page=${page}&page_size=20&key=${RAWG_API_KEY}`;
+    const response = await fetch(rawgUrl, { signal, headers: { "User-Agent": "GameDiscovery/1.0" } });
+    if (!response.ok) throw new Error("Could not load games from RAWG.");
+    const data = await response.json();
+    return { results: data.results, hasNext: Boolean(data.next) };
   }
-  const response = await fetch(path, { signal });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "Could not load games.");
-  return data;
+  if (path.startsWith("/api/genre")) {
+    const url = new URL(path, "http://localhost");
+    const genre = url.searchParams.get("id");
+    const platform = url.searchParams.get("platform");
+    const params = new URLSearchParams({ genres: genre, ordering: "-added", page_size: "40", key: RAWG_API_KEY });
+    if (platform) params.set("parent_platforms", platform);
+    const rawgUrl = `${RAWG_API_BASE}/games?${params}`;
+    const response = await fetch(rawgUrl, { signal, headers: { "User-Agent": "GameDiscovery/1.0" } });
+    if (!response.ok) throw new Error("Could not load games from RAWG.");
+    const data = await response.json();
+    return { results: data.results, hasNext: Boolean(data.next) };
+  }
+  throw new Error("Unknown RAWG request.");
 }
 
 function card(game) {
@@ -117,15 +94,21 @@ function card(game) {
   const cover = document.createElement("div");
   cover.className = "cover";
   if (game.background_image && /^https?:\/\//i.test(game.background_image)) {
-    const image = document.createElement("img");
-    image.src = getImageUrl(game.background_image);
-    image.alt = `${game.name} cover`;
-    image.loading = "lazy";
-    image.addEventListener("error", () => {
-      image.remove();
+    const imageUrl = getImageUrl(game.background_image);
+    if (imageUrl) {
+      const image = document.createElement("img");
+      image.src = imageUrl;
+      image.referrerPolicy = "no-referrer";
+      image.alt = `${game.name} cover`;
+      image.loading = "lazy";
+      image.addEventListener("error", () => {
+        image.remove();
+        cover.textContent = "No image";
+      });
+      cover.append(image);
+    } else {
       cover.textContent = "No image";
-    });
-    cover.append(image);
+    }
   } else {
     cover.textContent = "No image";
   }
