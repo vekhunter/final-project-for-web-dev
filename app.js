@@ -108,7 +108,7 @@ function card(game) {
   cover.className = "cover";
   if (game.background_image && /^https?:\/\//i.test(game.background_image)) {
     const image = document.createElement("img");
-    image.src = `/api/image?url=${encodeURIComponent(game.background_image)}`;
+    image.src = game.background_image;
     image.alt = `${game.name} cover`;
     image.loading = "lazy";
     image.addEventListener("error", () => {
