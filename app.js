@@ -49,6 +49,16 @@ function validateFilters(platform, ratingText) {
 
 const RAWG_API_KEY = "af381e58e787457c812656191bbc1f46";
 const RAWG_API_BASE = "https://api.rawg.io/api";
+const CORS_PROXY = "https://cors-anywhere.herokuapp.com/";
+
+function getImageUrl(url) {
+  if (!url) return null;
+  // Check if running on GitHub Pages (not localhost)
+  if (window.location.hostname.includes("github.io")) {
+    return CORS_PROXY + url;
+  }
+  return url;
+}
 
 async function getGames(path, signal) {
   // For GitHub Pages: call RAWG API directly instead of through server
@@ -108,7 +118,7 @@ function card(game) {
   cover.className = "cover";
   if (game.background_image && /^https?:\/\//i.test(game.background_image)) {
     const image = document.createElement("img");
-    image.src = game.background_image;
+    image.src = getImageUrl(game.background_image);
     image.alt = `${game.name} cover`;
     image.loading = "lazy";
     image.addEventListener("error", () => {

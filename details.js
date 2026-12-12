@@ -2,6 +2,15 @@ const $ = id => document.getElementById(id);
 const id = new URLSearchParams(window.location.search).get("id");
 const RAWG_API_KEY = "af381e58e787457c812656191bbc1f46";
 const RAWG_API_BASE = "https://api.rawg.io/api";
+const CORS_PROXY = "https://cors-anywhere.herokuapp.com/";
+
+function getImageUrl(url) {
+  if (!url) return null;
+  if (window.location.hostname.includes("github.io")) {
+    return CORS_PROXY + url;
+  }
+  return url;
+}
 
 function show(game) {
   document.title = `${game.name} - Game details`;
@@ -16,7 +25,7 @@ function show(game) {
   $("details-description").textContent = game.description || "No description available.";
   if (game.background_image && /^https?:\/\//i.test(game.background_image)) {
     const image = document.createElement("img");
-    image.src = game.background_image;
+    image.src = getImageUrl(game.background_image);
     image.alt = `${game.name} cover`;
     image.addEventListener("error", () => image.remove());
     $("details-cover").append(image);
